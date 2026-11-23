@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="The Room That Remembers — an interactive psychological mystery about memory, perception, and the stories we choose to trust.">
+<title>The Room That Remembers — Interactive Memory Puzzle</title>
+<style>
+:root{--ink:#eee7dc;--muted:#b7aa9a;--gold:#d8b77a;--deep:#17151b;--panel:#26222b;--line:#514653;--rose:#9d707a;--sage:#a9c29f}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(ellipse at 50% 15%,#40313a 0,#211d26 48%,#111116 100%);color:var(--ink);font-family:Georgia,"Times New Roman",serif;min-height:100vh}
+button{font:inherit}
+button:focus-visible{outline:3px solid #f4d99f;outline-offset:4px}
+.shell{max-width:1180px;margin:auto;padding:26px 20px 50px}
+header{text-align:center;margin:10px auto 22px}
+.kicker,.phase-label,.clue-title,.object small,.status,.hint,.progress-copy,.step-label{font:11px/1.5 Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase}
+.kicker{color:var(--gold)}
+h1{font-size:clamp(34px,6vw,58px);font-weight:normal;letter-spacing:.025em;margin:10px 0 8px}
+.subtitle{color:#c6b9b1;font-style:italic;font-size:17px}
+.intro{max-width:760px;margin:20px auto 24px;color:#d5c9bf;line-height:1.7;text-align:center}
+.how-to{max-width:760px;margin:0 auto 26px;padding:13px 18px;border:1px solid #66545c;background:#ffffff08;color:#d6c9bf;text-align:center;font:13px/1.65 Arial,sans-serif}
+.how-to strong{color:#f0d39d}
+.layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(270px,.8fr);gap:18px;align-items:stretch}
+.room-wrap{background:#211d25;border:1px solid #65515a;padding:12px;box-shadow:0 18px 55px #0008}
+.room{height:540px;position:relative;overflow:hidden;background:linear-gradient(180deg,#4b3940 0%,#604b4d 66%,#302932 66%,#211d24 100%);border:1px solid #8b6d6d;transition:filter .8s,background .8s}
+.room:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 35%,#100d15a8 100%);opacity:.35;transition:opacity .8s}
+.wallpaper{position:absolute;inset:0 0 34% 0;background:repeating-linear-gradient(90deg,transparent 0 72px,#ffffff08 73px 75px),linear-gradient(90deg,#0002,transparent 30%,#0002);border-bottom:5px solid #241d25}
+.floor{position:absolute;bottom:0;left:0;right:0;height:34%;background:repeating-linear-gradient(0deg,#4a3635 0 3px,#2d252a 4px 42px);transform:perspective(280px) rotateX(3deg);transform-origin:top}
+.window{position:absolute;top:35px;left:8%;width:24%;height:37%;border:10px solid #30252d;background:linear-gradient(180deg,#777d91,#b49a91 58%,#d3ae8b);box-shadow:0 0 0 2px #aa8c7d,0 0 35px #d6a67b55;transition:background .8s,box-shadow .8s}
+.window:before,.window:after{content:"";position:absolute;background:#342932}
+.window:before{width:5px;height:100%;left:50%}.window:after{height:5px;width:100%;top:50%}
+.curtain{position:absolute;top:22px;left:5%;width:30%;height:55%;border-left:12px solid #9b6e78;border-right:12px solid #9b6e78;opacity:.65;pointer-events:none}
+.rug{position:absolute;bottom:5%;left:19%;width:60%;height:20%;border-radius:50%;background:radial-gradient(ellipse,#80606a,#493640 70%,#30242c);border:2px solid #9d7777;transform:perspective(300px) rotateX(25deg);transition:background .8s,border-color .8s}
+.bed{position:absolute;bottom:23%;left:34%;width:47%;height:25%;background:#6a4e56;border:7px solid #332630;box-shadow:0 13px 0 #241d25;transition:background .8s,transform .8s}
+.bed:before{content:"";position:absolute;left:5%;right:5%;top:10%;height:38%;background:#c5aeb0;border-radius:3px}
+.bed:after{content:"";position:absolute;left:0;right:0;bottom:0;height:35%;background:#59404e}
+.dresser{position:absolute;bottom:29%;right:5%;width:18%;height:23%;background:#694b3f;border:5px solid #33252a;box-shadow:inset 0 0 0 2px #99705a}
+.dresser:before{content:"";position:absolute;left:8%;right:8%;top:35%;height:4px;background:#b38c65;box-shadow:0 40px #b38c65}
+.dresser:after{content:"";position:absolute;left:45%;top:28%;width:8px;height:8px;border-radius:50%;background:#d9bb86;box-shadow:0 40px #d9bb86}
+.object{position:absolute;z-index:3;border:1px solid #d7b78b;background:#29232bea;color:#f6e9d5;padding:9px 12px;min-width:78px;cursor:pointer;box-shadow:0 4px 14px #0007;transition:transform .22s,background .22s,border-color .22s,box-shadow .22s;animation:appear .45s both}
+.object:hover,.object:focus-visible{transform:translateY(-5px) scale(1.035);background:#51404b;border-color:#f0d39d;box-shadow:0 0 0 3px #f0d39d33,0 8px 22px #0009}
+.object:after{content:"Click to investigate";display:block;margin-top:5px;color:#e4c88f;font:9px Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.object.inspected{border-color:#b5d0a9;background:#29362f;box-shadow:0 0 0 2px #a9c29f33,0 4px 14px #0007}
+.object.inspected:after{content:"Memory found ✓";color:#c5dfb9}
+.object:disabled{cursor:default}
+.photo{top:19%;left:43%;width:76px;height:94px;background:#322a31;border:7px solid #b99a76;padding:0}
+.photo .picture{margin:8px auto;width:44px;height:58px;background:linear-gradient(145deg,#d5b9a0 0 35%,#70545d 36% 65%,#302d3b 66%);position:relative}
+.photo .picture:after{content:"";position:absolute;left:16px;top:9px;width:13px;height:13px;border-radius:50%;background:#d8b99d}
+.photo:after{margin-top:-4px}
+.clock{top:12%;right:17%;border-radius:50%;width:72px;height:72px;min-width:0;padding:0;background:#d9c4a0;color:#332b2b;border:5px solid #5a4543;font:17px Georgia}
+.clock:after{position:absolute;top:100%;left:50%;transform:translateX(-50%);white-space:nowrap;color:#f0d39d}
+.clock:before{content:"";position:absolute;width:2px;height:21px;background:#453a3a;left:32px;top:11px;transform:rotate(35deg);transform-origin:bottom}
+.mirror{top:26%;right:7%;width:68px;height:112px;border-radius:45% 45% 4px 4px;background:linear-gradient(135deg,#9da5a5,#4d5a64 50%,#b4a3a0);color:#211d25;border:8px solid #6e5148}
+.music{bottom:31%;left:13%;width:96px}
+.chair{bottom:18%;right:27%;width:83px}
+.door{top:24%;left:3%;width:54px;height:210px;background:#493039;border:5px solid #8a6c59;writing-mode:vertical-rl;letter-spacing:.15em}
+.door:after{writing-mode:horizontal-tb;letter-spacing:0}
+.room.phase2{filter:saturate(.7) hue-rotate(10deg)}
+.room.phase2 .window{background:linear-gradient(180deg,#545c72,#8b727c 55%,#bd947e)}
+.room.phase2 .mirror{background:linear-gradient(135deg,#c8b2a5,#29323e 50%,#b7a0a0)}
+.room.phase3{filter:saturate(.45) contrast(1.08) hue-rotate(25deg)}
+.room.phase3 .window{background:linear-gradient(180deg,#222c42,#514357 55%,#92747b)}
+.room.phase3 .bed{background:#483744}
+.room.phase3 .rug{background:radial-gradient(ellipse,#55414e,#302631 70%,#1b1820)}
+.room.ending-room{filter:saturate(.8) brightness(1.08)}
+.room.ending-room.believe-room{background:linear-gradient(180deg,#69504b 0%,#876a5c 66%,#49373a 66%,#211d24 100%)}
+.room.ending-room.believe-room .window{background:linear-gradient(180deg,#d4a77d,#e8c99b 60%,#f0d7a9);box-shadow:0 0 45px #f2c78b99}
+.room.ending-room.believe-room .bed{background:#80616a;transform:translateY(-3px)}
+.room.ending-room.believe-self{filter:saturate(.25) brightness(.82) contrast(1.12)}
+.room.ending-room.believe-self .window{background:linear-gradient(180deg,#252c40,#41445a 60%,#74616f);box-shadow:0 0 30px #8995b455}
+.room.ending-room.believe-self .mirror{background:linear-gradient(135deg,#d9d4ca,#59616a 50%,#d9d4ca)}
+.side{background:linear-gradient(160deg,#302832,#211e26);border:1px solid #574752;padding:20px;display:flex;flex-direction:column;min-height:540px}
+.phase-label{color:var(--gold)}
+h2{font-size:25px;font-weight:normal;margin:8px 0 12px}
+.story{color:#d6c8be;line-height:1.65;min-height:108px}
+.progress-head{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:18px}
+.progress-copy{color:#d8c8b6;font-size:10px}
+.progress-number{font:12px Arial,sans-serif;color:var(--gold)}
+.progress{height:7px;background:#51444c;margin:9px 0 18px;border-radius:10px;overflow:hidden}
+.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#9eb39a,#e4c58c);transition:width .5s}
+.clue-title{color:var(--gold);margin:8px 0}
+.clues{display:grid;gap:8px}
+.clue{font-size:13px;line-height:1.45;color:#c8bdb7;border-left:2px solid #8b6d71;padding:7px 9px;background:#ffffff08}
+.clue.empty{color:#a99b9b;font-style:italic}
+.hint{margin-top:auto;padding-top:18px;color:#a99b9b;font-size:10px;letter-spacing:.08em}
+.status{color:#c7b7a8;margin-top:12px;font-size:10px;letter-spacing:.08em}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.action{border:1px solid var(--gold);background:transparent;color:#f1dfc2;padding:11px 15px;cursor:pointer;transition:background .2s,color .2s}
+.action:hover{background:#d8b77a;color:#211b20}
+.action.secondary{border-color:#786772;color:#cbbdc0}
+.action:disabled{opacity:.45;cursor:not-allowed}
+.ending{display:none;margin-top:18px;padding:18px;border:1px solid #9d7d83;background:#ffffff09;animation:appear .5s both}
+.ending.show{display:block}
+.ending p{color:#d8cbc1;line-height:1.65}
+.ending-result{display:none;margin-top:16px;padding:18px;border:1px solid var(--gold);background:#ffffff0b;animation:appear .7s both}
+.ending-result.show{display:block}
+.ending-result h3{font-size:23px;font-weight:normal;margin:7px 0}
+.ending-result p{color:#d8cbc1;line-height:1.7}
+.ending-result.believe-room{border-color:#d9b77f;background:#d8b77a12}
+.ending-result.believe-self{border-color:#9ca9ba;background:#9ca9ba12}
+.modal{position:fixed;inset:0;background:#09080cdd;display:none;align-items:center;justify-content:center;padding:20px;z-index:10;backdrop-filter:blur(5px)}
+.modal.show{display:flex;animation:appear .2s both}
+.modal-card{max-width:560px;width:100%;background:#29232c;border:1px solid var(--gold);padding:30px;box-shadow:0 20px 70px #000b}
+.modal-card h2{font-size:30px}
+.modal-card p{color:#d8cbc1;line-height:1.75}
+.modal-note{font:10px Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#b7aa9a}
+footer{text-align:center;margin:22px auto 0;color:#998d90;font:11px/1.6 Arial,sans-serif}
+@keyframes appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.room{height:500px}.side{min-height:0}.story{min-height:0}.hint{margin-top:16px}}
+@media(max-width:480px){.shell{padding:18px 12px}.room{height:390px}.window{height:30%}.bed{left:29%;width:52%;bottom:23%}.object{font-size:12px;padding:7px 8px}.photo{left:40%;top:18%}.clock{right:15%;top:10%;width:58px;height:58px}.clock:before{left:25px}.mirror{right:5%;top:25%;height:90px;width:55px}.music{left:8%;bottom:31%}.chair{right:22%;bottom:17%}.door{height:175px;left:2%;top:25%}.side{padding:17px}.modal-card{padding:22px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header>
+  <div class="kicker">An interactive psychological mystery</div>
+  <h1>The Room That Remembers</h1>
+  <div class="subtitle">Some things change when you look away.</div>
+</header>
+<p class="intro">You return to a childhood bedroom that feels familiar. Something is wrong, but the room insists everything is exactly as you remember it. Investigate six objects, collect the fragments they hold, and decide which version of the past you will trust.</p>
+<div class="how-to"><strong>HOW TO PLAY</strong> · Select each glowing object in the room to uncover a memory. Read the fragment, then return to investigate another object. Find all six memories to unlock the final choice. You can explore in any order; sound is not required.</div>
+<div class="layout">
+  <section class="room-wrap" aria-label="Interactive childhood bedroom">
+    <div class="room phase1" id="room">
+      <div class="wallpaper"></div><div class="window"></div><div class="curtain"></div>
+      <div class="floor"></div><div class="rug"></div><div class="bed"></div><div class="dresser"></div>
+      <button class="object door" data-object="door" aria-label="Inspect the bedroom door">DOOR<small>inspect</small></button>
+      <button class="object photo" data-object="photo" aria-label="Inspect the photograph"><div class="picture"></div><small>photo</small></button>
+      <button class="object clock" data-object="clock" aria-label="Inspect the clock">3:17</button>
+      <button class="object mirror" data-object="mirror" aria-label="Inspect the mirror">LOOK</button>
+      <button class="object music" data-object="music" aria-label="Inspect the music box">Music box<small>inspect</small></button>
+      <button class="object chair" data-object="chair" aria-label="Inspect the chair">Chair<small>inspect</small></button>
+    </div>
+  </section>
+  <aside class="side" aria-live="polite">
+    <div class="phase-label" id="phaseLabel">MEMORY 01 / THE FAMILIAR</div>
+    <h2 id="phaseTitle">A place you know</h2>
+    <div class="story" id="story">The room looks the way it always did. The photograph and the clock seem ordinary. Begin by investigating any object. Each one holds a fragment that may change what you think you remember.</div>
+    <div class="progress-head"><span class="progress-copy">Memories discovered</span><span class="progress-number" id="progressNumber">0 / 6</span></div>
+    <div class="progress" role="progressbar" aria-label="Memories discovered" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0" id="progressTrack"><span id="progressBar"></span></div>
+    <div class="clue-title">Fragments recovered</div>
+    <div class="clues" id="clues"><div class="clue empty">No memories collected yet. The room is waiting.</div></div>
+    <div class="status" id="status">0 of 6 memories discovered</div>
+    <div class="hint">TIP · Objects can be revisited after discovery. Use Tab and Enter to explore with a keyboard.</div>
+    <div class="controls"><button class="action secondary" id="restart">Restart memory ↺</button></div>
+    <section class="ending" id="ending" aria-labelledby="endingTitle">
+      <div class="phase-label">THE LAST MEMORY</div>
+      <h2 id="endingTitle">The room cannot decide for you.</h2>
+      <p>You have found all six fragments, but they do not form one perfect story. The room has offered its version. Your memories offer another. Which version will you carry with you?</p>
+      <div class="controls">
+        <button class="action" id="believeRoom">Believe the room</button>
+        <button class="action secondary" id="believeSelf">Believe yourself</button>
+      </div>
+    </section>
+    <section class="ending-result" id="endingResult" aria-live="polite">
+      <div class="phase-label" id="resultLabel">YOUR CHOICE</div>
+      <h3 id="resultTitle"></h3>
+      <p id="resultText"></p>
+      <p id="resultReflection"></p>
+      <button class="action secondary" id="playAgain">Play again ↺</button>
+    </section>
+  </aside>
+</div>
+<footer>THE ROOM THAT REMEMBERS · Point, click, and question what you remember. · Sound is not required.</footer>
+</div>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalText">
+  <div class="modal-card">
+    <div class="phase-label" id="modalPhase">A MEMORY SURFACES</div>
+    <h2 id="modalTitle">Object</h2>
+    <p id="modalText"></p>
+    <div class="modal-note" id="modalNote">Memory fragment</div>
+    <div class="controls"><button class="action" id="closeModal">Return to the room</button></div>
+  </div>
+</div>
+<script>
+"use strict";
+const memories = {
+  photo:{name:"The photograph",phase:1,text:"You are standing beside someone whose face has been scratched away. You remember taking this picture on your tenth birthday. But the date on the back says you were already twelve. The handwriting looks like yours."},
+  clock:{name:"The clock",phase:1,text:"The clock is stopped at 3:17. You remember your mother telling you it broke during a storm. A small note beneath it says: 'It was working when you left.' You cannot remember leaving."},
+  mirror:{name:"The mirror",phase:2,text:"Your reflection is a fraction of a second late. You raise your hand; it waits, then follows. For a moment, the reflection looks frightened. You remember being alone in this room, but the reflection seems to remember someone else."},
+  music:{name:"The music box",phase:2,text:"The music box plays a tune you know without knowing how. Under its lid is a message: 'You asked me to keep this safe.' You do not remember asking. The tune stops whenever you try to hum along."},
+  chair:{name:"The chair",phase:3,text:"The chair is pulled away from the desk, as if someone has just stood up. You remember it being empty for years. There are two warm impressions on the cushion, not one. The room grows quiet when you count them."},
+  door:{name:"The door",phase:3,text:"The door has marks at a child's height. You remember measuring yourself against them every birthday. There are six marks, but the last one is dated tomorrow. From the other side, someone knocks exactly twice."}
+};
+
+const room=document.getElementById("room");
+const modal=document.getElementById("modal");
+const story=document.getElementById("story");
+const clues=document.getElementById("clues");
+const status=document.getElementById("status");
+const progress=document.getElementById("progressBar");
+const progressTrack=document.getElementById("progressTrack");
+const ending=document.getElementById("ending");
+const endingResult=document.getElementById("endingResult");
+const objectButtons=[...document.querySelectorAll(".object")];
+let inspected=new Set();
+let currentPhase=1;
+let endingChosen=false;
+let lastFocused=null;
+
+function updateProgress(){
+  const count=inspected.size;
+  progress.style.width=(count/6*100)+"%";
+  progressTrack.setAttribute("aria-valuenow",String(count));
+  document.getElementById("progressNumber").textContent=`${count} / 6`;
+  status.textContent=`${count} of 6 memories discovered`;
+  clues.replaceChildren();
+  if(count===0){
+    const empty=document.createElement("div");
+    empty.className="clue empty";
+    empty.textContent="No memories collected yet. The room is waiting.";
+    clues.appendChild(empty);
+    return;
+  }
+  Object.keys(memories).filter(key=>inspected.has(key)).forEach(key=>{
+    const item=document.createElement("div");
+    item.className="clue";
+    item.textContent=memories[key].name+" — fragment recovered";
+    clues.appendChild(item);
+  });
+}
+
+function updatePhase(){
+  const count=inspected.size;
+  if(count>=4){
+    currentPhase=3;
+    room.className="room phase3";
+    document.getElementById("phaseLabel").textContent="MEMORY 03 / THE CONTRADICTION";
+    document.getElementById("phaseTitle").textContent="Someone else was here";
+    story.textContent="The room no longer holds its shape. The objects suggest another presence, but every clue disagrees about who it was. The final fragments may change what you believe.";
+  }else if(count>=2){
+    currentPhase=2;
+    room.className="room phase2";
+    document.getElementById("phaseLabel").textContent="MEMORY 02 / THE DISTORTION";
+    document.getElementById("phaseTitle").textContent="The room shifts";
+    story.textContent="The light has changed. Details you trusted are beginning to disagree. The mirror and music box seem to hold memories that do not belong to you. Keep investigating.";
+  }else{
+    currentPhase=1;
+    room.className="room phase1";
+    document.getElementById("phaseLabel").textContent="MEMORY 01 / THE FAMILIAR";
+    document.getElementById("phaseTitle").textContent="A place you know";
+    story.textContent="The room looks the way it always did, but small details feel out of place. Each object holds a fragment. Investigate two or more to see the room begin to change.";
+  }
+  if(count===6){
+    story.textContent="You have gathered every fragment. The room has given you a story, but not an answer. Read the final choice below and decide what you believe.";
+    ending.classList.add("show");
+    ending.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"nearest"});
+  }else{
+    ending.classList.remove("show");
+  }
+}
+
+function showMemory(key){
+  const memory=memories[key];
+  if(!memory)return;
+  lastFocused=document.activeElement;
+  if(!inspected.has(key)){
+    inspected.add(key);
+    const button=document.querySelector(`[data-object="${key}"]`);
+    button.classList.add("inspected");
+    button.setAttribute("aria-label",`Revisit ${memory.name}; memory discovered`);
+    updateProgress();
+    updatePhase();
+    document.getElementById("modalNote").textContent="New memory fragment · Added to your collection";
+  }else{
+    document.getElementById("modalNote").textContent="Previously discovered · You can revisit this memory";
+  }
+  document.getElementById("modalPhase").textContent=`MEMORY 0${memory.phase} / ${inspected.has(key)?"FRAGMENT":"DISCOVERY"}`;
+  document.getElementById("modalTitle").textContent=memory.name;
+  document.getElementById("modalText").textContent=memory.text;
+  modal.classList.add("show");
+  document.getElementById("closeModal").focus();
+}
+
+function closeModal(){
+  modal.classList.remove("show");
+  if(lastFocused && typeof lastFocused.focus==="function")lastFocused.focus();
+}
+
+function chooseEnding(choice){
+  if(inspected.size!==6 || endingChosen)return;
+  endingChosen=true;
+  const result=endingResult;
+  room.className=`room ending-room ${choice}`;
+  ending.querySelectorAll("button").forEach(button=>button.disabled=true);
+  result.className=`ending-result show ${choice}`;
+  if(choice==="believe-room"){
+    document.getElementById("resultLabel").textContent="ENDING 01 / THE ROOM'S VERSION";
+    document.getElementById("resultTitle").textContent="You believe the room.";
+    document.getElementById("resultText").textContent="You accept the room's version. The door closes softly. Somewhere, the clock begins to tick. The window fills with a warm, familiar light, and for the first time the room feels willing to let you stay.";
+    document.getElementById("resultReflection").textContent="The memories remain incomplete, but you choose to live with the story the room has kept for you.";
+  }else{
+    document.getElementById("resultLabel").textContent="ENDING 02 / YOUR OWN VERSION";
+    document.getElementById("resultTitle").textContent="You believe yourself.";
+    document.getElementById("resultText").textContent="You trust your own memory. The room fades, but the photograph stays with you. Its blank face is now turned toward the camera. The light drains from the window, leaving you with the uncertainty you carried in.";
+    document.getElementById("resultReflection").textContent="The room cannot prove its version. You choose to leave without letting its story replace your own.";
+  }
+  result.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"nearest"});
+}
+
+function restartGame(){
+  inspected=new Set();
+  currentPhase=1;
+  endingChosen=false;
+  room.className="room phase1";
+  objectButtons.forEach(button=>{
+    button.classList.remove("inspected");
+    button.disabled=false;
+    const key=button.dataset.object;
+    const labels={door:"Inspect the bedroom door",photo:"Inspect the photograph",clock:"Inspect the clock",mirror:"Inspect the mirror",music:"Inspect the music box",chair:"Inspect the chair"};
+    button.setAttribute("aria-label",labels[key]);
+  });
+  document.getElementById("phaseLabel").textContent="MEMORY 01 / THE FAMILIAR";
+  document.getElementById("phaseTitle").textContent="A place you know";
+  story.textContent="The room looks the way it always did, but small details feel out of place. Each object holds a fragment. Investigate two or more to see the room begin to change.";
+  updateProgress();
+  ending.classList.remove("show");
+  ending.querySelectorAll("button").forEach(button=>button.disabled=false);
+  endingResult.className="ending-result";
+  document.getElementById("resultTitle").textContent="";
+  document.getElementById("resultText").textContent="";
+  document.getElementById("resultReflection").textContent="";
+  closeModal();
+  document.getElementById("restart").focus();
+}
+
+objectButtons.forEach(button=>button.addEventListener("click",()=>showMemory(button.dataset.object)));
+document.getElementById("closeModal").addEventListener("click",closeModal);
+document.getElementById("restart").addEventListener("click",restartGame);
+document.getElementById("playAgain").addEventListener("click",restartGame);
+document.getElementById("believeRoom").addEventListener("click",()=>chooseEnding("believe-room"));
+document.getElementById("believeSelf").addEventListener("click",()=>chooseEnding("believe-self"));
+modal.addEventListener("click",event=>{if(event.target===modal)closeModal()});
+document.addEventListener("keydown",event=>{if(event.key==="Escape"&&modal.classList.contains("show"))closeModal()});
+updateProgress();
+</script>
+</body>
+</html>
