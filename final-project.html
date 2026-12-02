@@ -288,6 +288,39 @@
       max-width: 700px;
     }
 
+    .process-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 35px;
+    }
+
+    .process-card {
+      padding: 25px;
+      background: #eeeee6;
+      border: 1px solid var(--line);
+    }
+
+    .process-card .process-number {
+      display: block;
+      margin-bottom: 14px;
+      color: #82927e;
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+    }
+
+    .process-card h3 {
+      margin-bottom: 9px;
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      font-weight: 500;
+    }
+
+    .process-card p {
+      color: #566157;
+      font-size: 14px;
+    }
+
     .reflection {
       max-width: 800px;
     }
@@ -336,6 +369,10 @@
       }
 
       .feature-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .process-grid {
         grid-template-columns: 1fr;
       }
 
@@ -542,41 +579,116 @@
     </section>
 
     <section class="section">
-      <p class="eyebrow">05 / Reflection</p>
+      <p class="eyebrow">05 / Visual Process</p>
+      <h2 class="section-heading">Making the experience clearer.</h2>
+
+      <p class="section-intro">
+        The final experience was refined around four design priorities.
+        These stages summarize the changes made in response to feedback
+        about interaction clarity, player feedback, and the final choice.
+      </p>
+
+      <div class="process-grid">
+        <article class="process-card">
+          <span class="process-number">01 / INTERACTION</span>
+          <h3>Make exploration understandable</h3>
+          <p>
+            Interactive objects were refined so players could better
+            recognize what they could investigate and understand the
+            response to each interaction.
+          </p>
+        </article>
+
+        <article class="process-card">
+          <span class="process-number">02 / FEEDBACK</span>
+          <h3>Show progress</h3>
+          <p>
+            A visible memory progress indicator helps players understand
+            how many discoveries they have made and how much exploration
+            remains.
+          </p>
+        </article>
+
+        <article class="process-card">
+          <span class="process-number">03 / ENVIRONMENT</span>
+          <h3>Connect discoveries to the room</h3>
+          <p>
+            Changes in the room as memories are collected help the
+            environment feel responsive rather than making each click
+            feel like an isolated action.
+          </p>
+        </article>
+
+        <article class="process-card">
+          <span class="process-number">04 / OUTCOME</span>
+          <h3>Clarify the final decision</h3>
+          <p>
+            The experience concludes with two distinct endings so the
+            player's final decision has a clearer and more visible
+            narrative outcome.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <p class="eyebrow">06 / Reflection</p>
       <h2 class="section-heading">Looking back at the experience.</h2>
 
       <div class="reflection">
         <p>
-          Developing The Room That Remembers emphasized the importance
-          of making interactive experiences understandable to the people
-          using them. An interaction needs to communicate more than the
-          fact that something was clicked. It should also help players
-          understand what happened and why it matters.
+          Developing The Room That Remembers helped me understand
+          how important clarity and feedback are in interactive
+          experiences. An interaction should communicate more than
+          the fact that something was clicked. It should help players
+          understand what happened and how that action contributes
+          to the overall experience.
         </p>
 
         <p>
-          Feedback on the earlier version highlighted opportunities to
-          improve interaction clarity, visual cues, and the consequences
-          of the final decision. The final version addresses these areas
-          through clearer object interactions, visible memory progress,
-          changes within the room, and more distinct endings.
+          Feedback on the earlier version showed that some interactions
+          were unclear, object clicks did not always provide visible
+          responses, and the final decision needed more understandable
+          outcomes. I used this feedback to guide my revisions. I
+          improved the object interactions, added visible memory
+          progress, made the room respond as memories were collected,
+          and created two distinct endings.
         </p>
 
         <p>
-          The project reinforced how visual design, interaction feedback,
-          and narrative can work together to guide a player through an
-          experience. It also showed how small design decisions can
-          influence whether an experience feels intuitive and meaningful.
+          One of my biggest takeaways was that an idea can be creative
+          and visually interesting but still need refinement to be
+          understandable to its audience. Iteration helped me connect
+          the visual environment, interaction design, and narrative
+          more intentionally. If I continued developing this project,
+          I would conduct additional playtesting to learn where players
+          might still feel confused and use their feedback to make
+          further improvements.
         </p>
       </div>
 
       <div class="acknowledgement">
         <strong>AI and development acknowledgement</strong><br><br>
-        AI assistance was used during development to support code
-        drafting and refinement. The project was reviewed and tested
-        through its interactive experience. Update this acknowledgement
-        to identify the specific tools and contributions that accurately
-        reflect your development process.
+
+        ChatGPT was used as an AI assistance tool during development
+        to support brainstorming, refining interaction ideas, drafting
+        and revising HTML, CSS, and JavaScript, and improving the
+        presentation of the project. AI-generated suggestions were
+        reviewed and adapted throughout the development process.
+
+        <br><br>
+
+        My contributions included developing the project's concept
+        and creative direction, choosing its themes and atmosphere,
+        making design decisions, responding to instructor feedback,
+        directing revisions, and reviewing the final interactive
+        experience. The final creative decisions and project
+        direction were mine.
+
+        <br><br>
+
+        The portfolio uses DM Sans, DM Mono, and Playfair Display
+        through Google Fonts.
       </div>
     </section>
 
